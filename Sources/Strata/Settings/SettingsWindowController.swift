@@ -271,6 +271,9 @@ private struct ComingFromWindowsSettings: View {
             PrefToggle(title: "This Mac in the sidebar",
                        caption: "A This Mac section, like This PC in File Explorer: Desktop, Documents, Downloads, Pictures, Music, Movies and your disks, which leave Devices and Locations. Not in the Folders sidebar.",
                        get: { preferences.sidebarThisMac }, set: { preferences.sidebarThisMac = $0 }).settingAnchor(.sidebarThisMac)
+            PrefToggle(title: "Tabs above the address bar",
+                       caption: "Tabs sit at the top of the window, even with one tab, with an address bar under them as in File Explorer: Back, Forward, Up, the path, search and Transfers. The toolbar is hidden; its commands stay in the menus and their shortcuts.",
+                       get: { preferences.explorerTabs }, set: { preferences.explorerTabs = $0 }).settingAnchor(.explorerTabs)
         }
     }
 }

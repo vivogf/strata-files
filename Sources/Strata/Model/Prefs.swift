@@ -22,6 +22,7 @@ extension Notification.Name {
     package static let sidebarDevicesChanged = Notification.Name("StrataSidebarDevicesChanged")
     package static let sidebarSectionOrderChanged = Notification.Name("StrataSidebarSectionOrderChanged")
     package static let sidebarThisMacChanged = Notification.Name("StrataSidebarThisMacChanged")
+    package static let explorerTabsChanged = Notification.Name("StrataExplorerTabsChanged")
     /// The folders excluded from the file index changed (Settings ▸ Search & Index); posted by the preferences that changed.
     package static let indexExclusionsChanged = Notification.Name("StrataIndexExclusionsChanged")
     package static let indexSwitched = Notification.Name("StrataIndexSwitched")
@@ -125,6 +126,8 @@ package final class Prefs: PreviewTextSettings {
         static let sidebarShowsDiskSpace = "sidebarShowsDiskSpace"
         static let sidebarSeparatesDevices = "sidebarSeparatesDevices"
         static let sidebarThisMac = "sidebarThisMac"
+        static let explorerTabs = "explorerTabs"
+        static let tabBarShownByLayout = "tabBarShownByLayout"
         static let newFileExtension = "newFileExtension"
         static let dualPaneAddressBars = "dualPaneAddressBars"
         static let tabsInPanes = "tabsInPanes"
@@ -229,6 +232,25 @@ package final class Prefs: PreviewTextSettings {
             defaults.set(newValue, forKey: Key.sidebarThisMac)
             notifications.post(name: .sidebarThisMacChanged, object: self)
         }
+    }
+
+    /// Coming from Windows: tabs at the top of the window with an address bar under them, as in File Explorer, instead
+    /// of the toolbar. Off unless turned on.
+    package var explorerTabs: Bool {
+        get { defaults.bool(forKey: Key.explorerTabs) }
+        set {
+            guard explorerTabs != newValue else { return }
+            defaults.set(newValue, forKey: Key.explorerTabs)
+            notifications.post(name: .explorerTabsChanged, object: self)
+        }
+    }
+
+    /// The layout's last tab bar request was to show it. AppKit saves Show Tab Bar for the whole app and restores it
+    /// in windows opened later, so such a window marks its bar as the layout's. Each window keeps its own mark
+    /// (`BrowserWindowController.tabBarShownByLayout`); this key only carries it to windows opened after.
+    package var tabBarShownByLayout: Bool {
+        get { defaults.bool(forKey: Key.tabBarShownByLayout) }
+        set { defaults.set(newValue, forKey: Key.tabBarShownByLayout) }
     }
 
     /// Whether Strata keeps its file index (Settings ▸ Search & Index): on until you turn it off.

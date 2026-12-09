@@ -54,6 +54,9 @@ struct BrowserWindows {
     }
     var selectedTab: (NSWindow) -> NSWindow = { $0.tabGroup?.selectedWindow ?? $0 }
     var selectTab: (NSWindow) -> Void = { window in window.tabGroup?.selectedWindow = window }
+    var isTabBarVisible: (NSWindow) -> Bool = { $0.tabGroup?.isTabBarVisible ?? false }
+    /// Shows or hides a window's native tab bar. AppKit saves that choice for the whole app, so only the app does it.
+    var toggleTabBar: (NSWindow) -> Void = { _ in }
     var frameBounds: () -> [CGRect] = {
         let screens = NSScreen.screens.map(\.visibleFrame)
         guard let main = NSScreen.main?.visibleFrame else { return screens }
@@ -134,5 +137,6 @@ struct BrowserWindows {
                 browser.showWindow(nil)
             }
         },
-        restoreLegacyFrame: { $0.setFrameUsingName("StrataBrowserWindow") })
+        restoreLegacyFrame: { $0.setFrameUsingName("StrataBrowserWindow") },
+        toggleTabBar: { $0.toggleTabBar(nil) })
 }

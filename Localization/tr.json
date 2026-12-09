@@ -1810,6 +1810,8 @@
     "System Default": "Sistem Varsayılanı",
     "Table": "Tablo",
     "Tables": "Tablolar",
+    "Tabs above the address bar": "Adres çubuğunun üstünde sekmeler",
+    "Tabs sit at the top of the window, even with one tab, with an address bar under them as in File Explorer: Back, Forward, Up, the path, search and Transfers. The toolbar is hidden; its commands stay in the menus and their shortcuts.": "Sekmeler, tek sekme olsa bile pencerenin üstünde durur; altlarında Dosya Gezgini’ndeki gibi bir adres çubuğu vardır: Geri, İleri, Yukarı, yol, arama ve Aktarımlar. Araç çubuğu gizlenir; komutları menülerde ve kestirmelerinde kalır.",
     "Tag name": "Etiket adı",
     "Tag “%@”": "“%@” Etiketini Ekle",
     "Tagged %@": "Etiket: %@",

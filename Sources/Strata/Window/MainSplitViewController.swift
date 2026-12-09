@@ -6,6 +6,7 @@ final class MainSplitViewController: NSSplitViewController, ThemeSplitWindowCont
     let panes: PaneContainerViewController
     let inspector: InspectorViewController
     let status: StatusBarController
+    let addressRow = AddressRow()
     let scopeBar = SearchScopeBar()
     let noticeBar = NoticeBar()
     let inspectorItem: NSSplitViewItem
@@ -43,6 +44,8 @@ final class MainSplitViewController: NSSplitViewController, ThemeSplitWindowCont
         let contentItem = NSSplitViewItem(viewController: content)
         contentItem.minimumThickness = 320
         contentItem.addBottomAlignedAccessoryViewController(status)
+        addressRow.isHidden = true
+        contentItem.addTopAlignedAccessoryViewController(addressRow)
         scopeBar.isHidden = true
         contentItem.addTopAlignedAccessoryViewController(scopeBar)
         noticeBar.isHidden = true

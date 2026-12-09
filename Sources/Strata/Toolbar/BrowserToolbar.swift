@@ -110,13 +110,14 @@ extension BrowserWindowController {
     }
 
     @objc func customizeToolbar(_ sender: Any?) {
-        guard !isClosed, window?.attachedSheet == nil else { return }
+        guard !isClosed, window?.attachedSheet == nil, chromeLayout.toolbarVisible else { return }
         window?.toolbar?.runCustomizationPalette(sender)
     }
 
-    /// Keyboard Search and Go to Folder remain available after their controls have been removed from the toolbar.
+    /// Keyboard Search and Go to Folder remain available after their controls have been removed from the toolbar. A
+    /// toolbar the layout hides stays hidden: the address row holds the controls then.
     func revealToolbarItem(_ id: NSToolbarItem.Identifier) {
-        guard !isClosed, let toolbar = window?.toolbar else { return }
+        guard !isClosed, chromeLayout.toolbarVisible, let toolbar = window?.toolbar else { return }
         toolbar.isVisible = true
         if !toolbar.itemIdentifiers.contains(id) { toolbar.insertItem(withItemIdentifier: id, at: toolbar.items.count) }
     }

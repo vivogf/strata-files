@@ -10,6 +10,7 @@ words such as "explorer", "windows" and "pc".
 | Windows keyboard | The keys work as in File Explorer (below). |
 | Explorer layout | A button, Use Explorer Layout, that sets up the List view as in File Explorer's Details view (below). |
 | This Mac in the sidebar | A This Mac section in the sidebar, like This PC: your standard folders and your disks (below). |
+| Tabs above the address bar | The tabs at the top of the window and an address bar under them, instead of the toolbar (below). |
 
 ## Windows keyboard
 
@@ -76,3 +77,31 @@ windows follow at once.
 `ThisMacSidebarTests` covers missing, unread and renamed folders, the disks leaving Locations and Devices and coming
 back, Frequent, the section's place in a saved order, Add to Favorites, hiding a row, collapsing, the selection across
 rebuilds, turning the option off and on twice, and another environment left alone.
+
+## Tabs above the address bar
+
+With Tabs above the address bar on, a window looks like File Explorer: the tabs sit at the top, and an address bar
+under them holds Back, Forward, Up, the path, a search field and Transfers. Open windows follow at once.
+
+- The toolbar is hidden, not removed. Its commands stay in the menus and keep their shortcuts. View ▸ Show Toolbar
+  and View ▸ Customize Toolbar are off while the option is on.
+- The tab bar shows even with one tab. Strata shows it only when the window doesn't already, and hides it again when
+  you turn the option off only if Strata showed it and the window has one tab. A tab bar you showed yourself stays.
+- The address bar's buttons run the same commands as Go ▸ Back, Forward and Enclosing Folder, and are dimmed exactly
+  when those are. Its path is the window's own path bar, moved, not a copy.
+- ⌘L and Go to Folder (⌘⇧G) edit the path in the address bar, and ⌘F goes to its search field; the toolbar stays
+  hidden. Search works as from the toolbar, and a search in progress moves to the field the window shows.
+- Transfers shows and follows the transfer queue as the toolbar button does, and opens the Transfers window.
+- In Dual Pane with Address bar in each pane on, each pane keeps its own path bar: the address bar shows no path,
+  and ⌘L edits the focused pane's. With that setting off, the address bar shows the window's path as in one pane.
+- Tabs in panes don't change: each pane keeps its own tab strip, and ⌘T still opens a pane tab when that setting is
+  on. The tabs at the top are the window's own tabs.
+- New tabs (⌘T) and the windows a Workspace opens start in this layout.
+- Full screen keeps the tab bar and the address bar: the toolbar is hidden, so nothing hides with the menu bar.
+- Turning the option off gives back the toolbar as you had set it up: its items and whether it was shown.
+
+`WindowChromeLayout.decide` decides what the window shows, `WindowChromeLayout.tabBarStep` when to show or hide the
+tab bar and `fullScreenOptions` what full screen hides. `ExplorerTabsTests` covers the decisions, the address bar, open
+windows following, the buttons against their menu commands, ⌘L and ⌘F, search, Transfers, Dual Pane with and without
+its address bars, turning the option off twice and another environment left alone; `ExplorerTabBarTests` the tab bar,
+full screen and Customize Toolbar; `ExplorerTabsLifecycleTests` new tabs, restored Workspaces and pane tabs.

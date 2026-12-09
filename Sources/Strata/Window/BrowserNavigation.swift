@@ -104,6 +104,22 @@ final class BrowserNavigation {
 /// AppKit keeps ordinary event routing and scrolling; only browser navigation gets an earlier opportunity.
 final class BrowserWindow: NSWindow {
     weak var navigation: BrowserNavigation?
+    /// Tabs above the address bar hides the toolbar under the address row: View ▸ Show Toolbar can't bring it back.
+    var keepsToolbarHidden = false
+    /// It also keeps the tab bar shown: View ▸ Hide Tab Bar would leave the window with neither bar. The window
+    /// boundary still calls `toggleTabBar` directly.
+    var keepsTabBarShown = false
+
+    override func toggleToolbarShown(_ sender: Any?) {
+        guard !keepsToolbarHidden else { return }
+        super.toggleToolbarShown(sender)
+    }
+
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(toggleToolbarShown(_:)), keepsToolbarHidden { return false }
+        if item.action == #selector(toggleTabBar(_:)), keepsTabBarShown { return false }
+        return super.validateUserInterfaceItem(item)
+    }
 
     override func sendEvent(_ event: NSEvent) {
         if (event.type == .rightMouseDown || event.type == .leftMouseDown && event.modifierFlags.contains(.control)),

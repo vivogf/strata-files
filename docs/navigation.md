@@ -16,3 +16,12 @@ Headless tests send private synthetic mouse events directly to unshown browser w
 queue. They exercise both panes in all five views and control swipe completions to cover stale and cancelled work,
 right-to-left layout and teardown. Hardware gesture feel and native animation still need a manual check on a
 trackpad or Magic Mouse; these tests do not simulate physical touches.
+
+# The address row
+
+With Settings ▸ General ▸ Coming from Windows ▸ Tabs above the address bar on, the toolbar is hidden. The window
+shows its tab bar at the top, even with one tab, and an address row at the top of the file area: Back, Forward, Up,
+the path, search and Transfers. The buttons send the same commands as Go ▸ Back, Forward and Enclosing Folder and are
+dimmed when those are. ⌘L and Go to Folder (⌘⇧G) edit the row's path, unless Dual Pane shows each pane's own path bar
+(Address bar in each pane), where they edit the focused pane's. ⌘F goes to the row's search field. Neither shows the
+toolbar. New tabs, Workspaces and full screen keep the layout. `WindowChromeLayout` decides it.

@@ -68,6 +68,27 @@ class CatalogTranslationTests(unittest.TestCase):
                     else:
                         self.assertTrue(isinstance(value, str) and value.strip(), (path.stem, key))
 
+    def test_address_bar_tabs_caption_names_controls_as_the_app_does(self):
+        title = "Tabs above the address bar"
+        caption = (
+            "Tabs sit at the top of the window, even with one tab, with an address bar under them as in File Explorer: "
+            "Back, Forward, Up, the path, search and Transfers. The toolbar is hidden; its commands stay in the menus and their shortcuts."
+        )
+        terms = {
+            "cs": {title: ["Panely"], caption: ["Panely", "Zpět", "Vpřed", "Přenosy"]},
+            "da": {caption: ["Tilbage", "Frem", "Filoverførsler"]},
+            "nl": {caption: ["Vorige", "Volgende", "Overdrachten"]},
+            "zh-Hans": {caption: ["返回", "前进", "传输"]},
+            "zh-Hant": {caption: ["返回", "往前", "傳輸"]},
+            "ko": {title: ["주소 표시줄"], caption: ["주소 표시줄", "뒤로", "앞으로", "전송"]},
+        }
+        for language, expected in terms.items():
+            strings = localize.load(ROOT / "Localization" / f"{language}.json")["strings"]
+            for key, words in expected.items():
+                for word in words:
+                    with self.subTest(language=language, key=key[:20], word=word):
+                        self.assertIn(word, strings[key])
+
     def test_reported_german_column_names_match_the_contribution(self):
         german = localize.load(localize.FOLDER / "de.json")["strings"]
         self.assertEqual({key: german.get(key) for key in GERMAN_COLUMNS}, GERMAN_COLUMNS)

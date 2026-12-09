@@ -21,7 +21,8 @@ import Testing
             ("full disk access", .fullDiskAccess), ("settings terminal", .terminalApp), ("icon size", .iconSize),
             ("autoplay", .autoplayVideoPreviews), ("quicklook", .quickLook), ("disks", .separateDevices), ("tabs in each pane", .tabsInPanes),
             ("explorer layout", .explorerLayout), ("windows columns", .explorerLayout),
-            ("this mac", .sidebarThisMac), ("this pc", .sidebarThisMac), ("windows drives", .sidebarThisMac)]
+            ("this mac", .sidebarThisMac), ("this pc", .sidebarThisMac), ("windows drives", .sidebarThisMac),
+            ("tabs above", .explorerTabs), ("address bar tabs", .explorerTabs), ("explorer tabs", .explorerTabs)]
         for (query, expected) in queries {
             ranker.rank(query)
             #expect(ranker.results.contains { $0.item.settingID == expected }, "\(query)")

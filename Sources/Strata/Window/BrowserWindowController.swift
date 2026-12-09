@@ -24,7 +24,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
                 self?.navigate(to: job.destination, select: job.createdItems.last)
             }, closed: { [weak self] in self?.transfersPanel = nil })
         }
-        transfersPanel?.showWindow(sender)
+        if let panel = transfersPanel?.window { services.windows.show(panel) }
     }
 
     private weak var publishSheet: SFTPPublishController?
@@ -51,6 +51,14 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
     let pathBar: PathBar
     let toolbarItems = WindowToolbarItems()
     private var toolbarCustomization: BrowserToolbar?
+    /// The layout last put in place, and whether the toolbar was shown before the address row hid it.
+    var appliedChrome: WindowChromeLayout?
+    var toolbarVisibleBeforeRow = true
+    /// Tabs above the address bar showed this tab's bar. The bar belongs to each window, so the mark does too.
+    var tabBarShownByLayout = false
+    /// Stands in for the path bar in its toolbar item while the address row holds it: AppKit can't lay out a toolbar
+    /// item whose view was taken away.
+    let pathBarStandIn = NSView()
     private var responderObservation: NSKeyValueObservation?
     private var inspectorObservation: NSKeyValueObservation?
     /// Searches and Recents follow the index as it changes, at most every couple of seconds: something in your home
@@ -100,6 +108,10 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
         // AppKit's first measurement must see the restored frame and the final pane arrangement.
         setUpToolbar(in: window)
         ThemeStyle.apply(to: window)
+        split.addressRow.search.delegate = self
+        split.addressRow.connect(to: self)
+        applyChromeLayout(withTabBar: false)
+        openTabBar()
         remembersWindowFrame = true
     }
 
@@ -150,6 +162,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
                                                object: services.folderNames)
         services.preferences.notifications.addObserver(self, selector: #selector(sidebarModePrefChanged), name: .prefsChanged, object: nil)
         services.preferences.notifications.addObserver(self, selector: #selector(explorerLayoutApplied), name: .explorerLayoutApplied,
+                                                       object: services.preferences)
+        services.preferences.notifications.addObserver(self, selector: #selector(explorerTabsChanged), name: .explorerTabsChanged,
                                                        object: services.preferences)
         services.remote.notifications.addObserver(self, selector: #selector(serverDisconnected(_:)), name: .remoteServerDisconnected, object: services.remote.servers)
         for (name, action) in [(Notification.Name.volumeEjectionStarting, #selector(volumeEjectionStarting(_:))),
@@ -396,6 +410,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
         for p in panes { syncPathBar(p.host.pathBar, for: p) }
         showHeaderTitles()
         updateTabStrips()
+        applyChromeLayout()
     }
 
     /// While the tab strips show, they carry the titles: a header stays only for its address bar.
@@ -599,6 +614,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
         showPendingOpening()
         syncViewModeItem()
         window?.toolbar?.validateVisibleItems()
+        validateAddressRow()
         updateHeaders()
     }
 
@@ -615,8 +631,9 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func setSearchField(_ text: String) {
-        guard let field = toolbarItems.search?.searchField, field.stringValue != text else { return }
-        field.stringValue = text
+        for field in [toolbarItems.search?.searchField, split.addressRow.search].compactMap({ $0 }) where field.stringValue != text {
+            field.stringValue = text
+        }
     }
 
     private func childToSelect(in destination: Destination, from origin: Destination) -> URL? {
@@ -665,14 +682,21 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
     @objc func goTrash(_ sender: Any?) { navigate(to: Trash.home) }
     func showDuplicates() { go(.duplicates) }
     @objc func goToFolder(_ sender: Any?) {
-        if isDualPane && services.preferences.dualPaneAddressBars {
-            pane.host.pathBar.beginEditing()
-        } else {
+        switch chromeLayout.locationEditor {
+        case .pane: pane.host.pathBar.beginEditing()
+        case .row: pathBar.beginEditing()
+        case .toolbar:
             revealToolbarItem(.pathBar)
             pathBar.beginEditing()
         }
     }
     @objc func focusSearch(_ sender: Any?) {
+        // The hidden toolbar stays hidden: the address row has its own field.
+        if chromeLayout.addressRowVisible {
+            if case .search(let text, _) = destination { setSearchField(text) }
+            window?.makeFirstResponder(split.addressRow.search)
+            return
+        }
         revealToolbarItem(.search)
         if case .search(let text, _) = destination { setSearchField(text) }
         toolbarItems.search?.beginSearchInteraction()
@@ -850,6 +874,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
         imageComparison.close()
         guard !isClosed else { return }
         services.windowSession.windowWillClose(self)
+        tabWillClose()
         navigationGestures.cancel()
         cancelHiddenSideRestore()
         isClosed = true
@@ -866,6 +891,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
 
     func windowDidBecomeKey(_ notification: Notification) {
         services.windowSession.windowBecameKey(self)
+        tabGroupsMayHaveChanged()
         if !isClosed, clipboardMonitoring == nil { clipboardMonitoring = services.clipboard.monitor() }
         services.clipboard.refresh()
         // What's there may have changed while we were away: it's read again in the background, and the sidebar follows.
@@ -1022,6 +1048,8 @@ extension BrowserWindowController: NSMenuItemValidation {
             return true
         case #selector(focusOtherPane(_:)):
             return isDualPane
+        case #selector(customizeToolbar(_:)):
+            return chromeLayout.toolbarVisible
         case #selector(showGitChanges(_:)): return canShowGitChanges(item)
         case #selector(compareSelectedFiles(_:)):
             return !isClosed && window?.attachedSheet == nil && SelectedFilePair(panes: panes) != nil
