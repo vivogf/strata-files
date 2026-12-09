@@ -1,6 +1,8 @@
 import AppKit
 
 final class SidebarSection {
+    static let frequentID = "frequent"
+    static let thisMacID = "thisMac"
     static let devicesID = "devices"
     static let locationsID = "locations"
     /// Names the section in code ("favorites"); `title` is what's shown, in your language.
@@ -41,7 +43,8 @@ enum SidebarTarget: Equatable {
 }
 
 final class SidebarItem {
-    enum PlaceKind { case shortcut, disk, cloudFolder }
+    /// `standardFolder`: one of This Mac's folders, which you hide rather than remove.
+    enum PlaceKind { case shortcut, standardFolder, disk, cloudFolder }
 
     let title: String
     let target: SidebarTarget
@@ -81,12 +84,13 @@ final class SidebarItem {
     static let duplicatesKey = "duplicates"
     static let allTagsKey = "allTags"
 
-    /// A disk keeps its selection when it moves between Locations and Devices, even if a favorite has the same URL.
+    /// A disk keeps its selection when it moves between Locations, Devices and This Mac, even if a favorite has the same
+    /// URL.
     func selectionGroup(in section: SidebarSection) -> String {
         placeKind == .disk ? SidebarSection.devicesID : section.id
     }
 
-    /// A folder row you can hide: a disk, a cloud folder or the Trash, by where it is.
+    /// A folder row you can hide: a disk, a cloud folder, one of This Mac's folders or the Trash, by where it is.
     static func hideKey(forFolder url: URL) -> String { "folder:" + url.lexicallyStandardized.path }
 
     var diskURL: URL? { placeKind == .disk ? url : nil }

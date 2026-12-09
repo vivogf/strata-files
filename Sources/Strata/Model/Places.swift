@@ -76,6 +76,23 @@ package enum Places {
         }
     }
 
+    /// This Mac, like File Explorer's This PC: the folders macOS makes in your home, then the disks.
+    private static let thisMacFolders: [(path: String, symbol: String)] = [
+        ("Desktop", "menubar.dock.rectangle"), ("Documents", "doc"), ("Downloads", "arrow.down.circle"),
+        ("Pictures", "photo"), ("Music", "music.note"), ("Movies", "film"),
+    ]
+
+    package static var thisMacCandidates: [URL] { thisMacFolders.map { home.appending(path: $0.path) } }
+
+    /// This Mac's folders as `checks` last read them: one found missing is left out, one not read yet shows, as a
+    /// favorite does.
+    package static func thisMacFolders(checks: PlaceChecks) -> [Place] {
+        thisMacFolders.compactMap { folder in
+            let url = home.appending(path: folder.path)
+            return checks.isFolder(url.path) == false ? nil : Place(title: checks.name(url), url: url, symbol: folder.symbol)
+        }
+    }
+
     private static let standardPlaces: [(path: String, symbol: String)] = [
         ("", "house"), ("Desktop", "menubar.dock.rectangle"), ("Documents", "doc"), ("Downloads", "arrow.down.circle"),
     ]

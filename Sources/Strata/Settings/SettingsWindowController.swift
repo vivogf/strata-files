@@ -268,6 +268,9 @@ private struct ComingFromWindowsSettings: View {
                 Text("Return opens, F2 renames, ⌦ (fn-⌫) moves to the Trash and ⌫ goes back, as in File Explorer. While you type a filter, ⌫ still edits it; ⌘⌫ still moves to the Trash.")
             }.settingAnchor(.windowsKeyboard)
             ExplorerLayoutSettings(preferences: preferences).settingAnchor(.explorerLayout)
+            PrefToggle(title: "This Mac in the sidebar",
+                       caption: "A This Mac section, like This PC in File Explorer: Desktop, Documents, Downloads, Pictures, Music, Movies and your disks, which leave Devices and Locations. Not in the Folders sidebar.",
+                       get: { preferences.sidebarThisMac }, set: { preferences.sidebarThisMac = $0 }).settingAnchor(.sidebarThisMac)
         }
     }
 }

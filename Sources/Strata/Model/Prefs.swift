@@ -21,6 +21,7 @@ extension Notification.Name {
     package static let sidebarDiskSpaceChanged = Notification.Name("StrataSidebarDiskSpaceChanged")
     package static let sidebarDevicesChanged = Notification.Name("StrataSidebarDevicesChanged")
     package static let sidebarSectionOrderChanged = Notification.Name("StrataSidebarSectionOrderChanged")
+    package static let sidebarThisMacChanged = Notification.Name("StrataSidebarThisMacChanged")
     /// The folders excluded from the file index changed (Settings ▸ Search & Index); posted by the preferences that changed.
     package static let indexExclusionsChanged = Notification.Name("StrataIndexExclusionsChanged")
     package static let indexSwitched = Notification.Name("StrataIndexSwitched")
@@ -123,6 +124,7 @@ package final class Prefs: PreviewTextSettings {
         static let hiddenSidebarItems = "hiddenSidebarItems"
         static let sidebarShowsDiskSpace = "sidebarShowsDiskSpace"
         static let sidebarSeparatesDevices = "sidebarSeparatesDevices"
+        static let sidebarThisMac = "sidebarThisMac"
         static let newFileExtension = "newFileExtension"
         static let dualPaneAddressBars = "dualPaneAddressBars"
         static let tabsInPanes = "tabsInPanes"
@@ -215,6 +217,17 @@ package final class Prefs: PreviewTextSettings {
             guard sidebarSeparatesDevices != newValue else { return }
             defaults.set(newValue, forKey: Key.sidebarSeparatesDevices)
             notifications.post(name: .sidebarDevicesChanged, object: self)
+        }
+    }
+
+    /// Coming from Windows: a This Mac section, like File Explorer's This PC, which takes the disks from Devices and
+    /// Locations. Off unless turned on.
+    package var sidebarThisMac: Bool {
+        get { defaults.bool(forKey: Key.sidebarThisMac) }
+        set {
+            guard sidebarThisMac != newValue else { return }
+            defaults.set(newValue, forKey: Key.sidebarThisMac)
+            notifications.post(name: .sidebarThisMacChanged, object: self)
         }
     }
 

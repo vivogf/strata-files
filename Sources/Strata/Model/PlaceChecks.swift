@@ -71,7 +71,7 @@ extension Notification.Name {
             return
         }
         let paths = (preferences.favoritePaths ?? []) + Places.defaultCandidates.map(\.path)
-            + visits.ranked().prefix(400).map(\.path)
+            + Places.thisMacCandidates.map(\.path) + visits.ranked().prefix(400).map(\.path)
         let read = read
         task = Task { [weak self] in
             let found = await read(paths)

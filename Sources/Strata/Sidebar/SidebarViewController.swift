@@ -162,7 +162,7 @@ final class SidebarViewController: NSViewController {
                                                object: services.volumeEjector)
         preferences.notifications.addObserver(self, selector: #selector(collapsedSectionsChanged(_:)), name: .sidebarSectionsCollapsed, object: nil)
         preferences.notifications.addObserver(self, selector: #selector(sectionOrderChanged), name: .sidebarSectionOrderChanged, object: preferences)
-        for name in [Notification.Name.sidebarHiddenChanged, .sidebarDevicesChanged] {
+        for name in [Notification.Name.sidebarHiddenChanged, .sidebarDevicesChanged, .sidebarThisMacChanged] {
             preferences.notifications.addObserver(self, selector: #selector(sidebarLayoutChanged(_:)), name: name, object: preferences)
         }
         for name in [Notification.Name.trashChanged, .operationLogChanged, NSApplication.didBecomeActiveNotification] {
@@ -177,10 +177,13 @@ final class SidebarViewController: NSViewController {
                                  symbol: "clock", hideKey: SidebarItem.recentsKey)
         let favorites = [recents] + Places.favorites(preferences: preferences, checks: services.places).map { SidebarItem($0) }
         let pinned = Set(favorites.compactMap(\.url?.path))
+        let disks = services.places.snapshot.volumes.map { SidebarItem($0, kind: .disk) }
+        let thisMac = thisMacSection(disks: disks)
         displaySections([
             SidebarSection(id: "favorites", title: String(localized: "Favorites", comment: "Sidebar section title"), items: favorites),
-            workspacesSection(), searchesSection(), frequentSection(besides: pinned), insightsSection(),
-        ] + locationSections(besides: pinned) + [serversSection(), tagsSection()]) {
+            workspacesSection(), searchesSection(), frequentSection(besides: pinned.union(thisMac.items.compactMap(\.url?.path))),
+            thisMac, insightsSection(),
+        ] + locationSections(besides: pinned, disks: thisMac.isEnabled ? [] : disks) + [serversSection(), tagsSection()]) {
             if let current { highlight(current) }
         }
     }
@@ -228,8 +231,17 @@ final class SidebarViewController: NSViewController {
                 && services.places.isFolder($0.path) != false }
             .prefix(5)
             .map { SidebarItem(Place(title: services.places.name($0), url: $0, symbol: "folder")) }
-        return SidebarSection(id: "frequent", title: String(localized: "Frequent", comment: "Sidebar section title: folders you open often"),
+        return SidebarSection(id: SidebarSection.frequentID, title: String(localized: "Frequent", comment: "Sidebar section title: folders you open often"),
                               items: Array(frequent))
+    }
+
+    /// Coming from Windows: like File Explorer's This PC, the folders macOS makes in your home, then the disks.
+    private func thisMacSection(disks: [SidebarItem]) -> SidebarSection {
+        let shown = preferences.sidebarThisMac
+        let folders = shown ? Places.thisMacFolders(checks: services.places).map { SidebarItem($0, kind: .standardFolder) } : []
+        return SidebarSection(id: SidebarSection.thisMacID,
+                              title: String(localized: "This Mac", comment: "Sidebar section title: your folders and disks, like Windows’ This PC"),
+                              items: shown ? folders + disks : [], isEnabled: shown)
     }
 
     private func insightsSection() -> SidebarSection {
@@ -241,9 +253,9 @@ final class SidebarViewController: NSViewController {
         ])
     }
 
-    /// Mounted disks belong to exactly one section. Cloud folders, Containers and the Trash stay in Locations.
-    private func locationSections(besides pinned: Set<String>) -> [SidebarSection] {
-        let disks = services.places.snapshot.volumes.map { SidebarItem($0, kind: .disk) }
+    /// Mounted disks belong to exactly one section (`disks` is empty while This Mac has them). Cloud folders,
+    /// Containers and the Trash stay in Locations.
+    private func locationSections(besides pinned: Set<String>, disks: [SidebarItem]) -> [SidebarSection] {
         let separate = preferences.sidebarSeparatesDevices
         let devices = SidebarSection(id: SidebarSection.devicesID, title: String(localized: "Devices", comment: "Sidebar section title: disks"),
                                     items: separate ? disks : [], isEnabled: separate)
@@ -571,8 +583,8 @@ extension SidebarViewController: NSOutlineViewDataSource, NSOutlineViewDelegate 
         onSelect?(item.target)
     }
 
-    // Favorites can be dragged to reorder them, and the folders you could add to Favorites (Frequent, Locations) can be
-    // dragged in among them. A private type, so dropping one anywhere else never moves the folder on disk.
+    // Favorites can be dragged to reorder them, and the folders you could add to Favorites (Frequent, This Mac,
+    // Locations) can be dragged in among them. A private type, so dropping one anywhere else never moves the folder on disk.
     func outlineView(_ outlineView: NSOutlineView, pasteboardWriterForItem item: Any) -> NSPasteboardWriting? {
         if let section = item as? SidebarSection {
             let writer = NSPasteboardItem()
@@ -592,13 +604,15 @@ extension SidebarViewController: NSOutlineViewDataSource, NSOutlineViewDelegate 
     }
 
     func isFrequent(_ item: SidebarItem) -> Bool {
-        sections.first { $0.id == "frequent" }?.items.contains { $0 === item } == true
+        sections.first { $0.id == SidebarSection.frequentID }?.items.contains { $0 === item } == true
     }
 
-    /// A folder row that isn't a favorite yet: not the Trash, a tag or a disk you can eject.
+    /// A folder row whose folder isn't a favorite yet, in whichever section: not the Trash, a tag or a disk you can
+    /// eject. By folder, not row: adding one that's a favorite already would move it to the end.
     func canAddToFavorites(_ item: SidebarItem) -> Bool {
         guard let url = item.url, item.tint == nil, !item.isEjectable, !Trash.isTrash(url) else { return false }
-        return !isFavorite(item)
+        let path = url.lexicallyStandardized.path
+        return !Places.favorites(preferences: preferences, checks: services.places).contains { $0.url.lexicallyStandardized.path == path }
     }
 
     /// The rows ahead of the favorite folders: Recents, while it's shown.

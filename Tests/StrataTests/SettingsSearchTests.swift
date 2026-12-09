@@ -20,7 +20,8 @@ import Testing
             ("verify copies", .verifyCopies), ("filename extensions", .nameExtensions), ("font size", .textSize), ("auto fit width", .fitColumnWidths),
             ("full disk access", .fullDiskAccess), ("settings terminal", .terminalApp), ("icon size", .iconSize),
             ("autoplay", .autoplayVideoPreviews), ("quicklook", .quickLook), ("disks", .separateDevices), ("tabs in each pane", .tabsInPanes),
-            ("explorer layout", .explorerLayout), ("windows columns", .explorerLayout)]
+            ("explorer layout", .explorerLayout), ("windows columns", .explorerLayout),
+            ("this mac", .sidebarThisMac), ("this pc", .sidebarThisMac), ("windows drives", .sidebarThisMac)]
         for (query, expected) in queries {
             ranker.rank(query)
             #expect(ranker.results.contains { $0.item.settingID == expected }, "\(query)")

@@ -9,6 +9,7 @@ words such as "explorer", "windows" and "pc".
 |---|---|
 | Windows keyboard | The keys work as in File Explorer (below). |
 | Explorer layout | A button, Use Explorer Layout, that sets up the List view as in File Explorer's Details view (below). |
+| This Mac in the sidebar | A This Mac section in the sidebar, like This PC: your standard folders and your disks (below). |
 
 ## Windows keyboard
 
@@ -53,3 +54,25 @@ pressed in, at once, without a restart:
 Search results, Recents and Duplicates keep their own view. `ExplorerLayout.plan` decides the defaults and the
 hidden columns; `ExplorerLayoutTests` covers it, open windows and both panes of a Dual Pane window following at once,
 the folders open now reset and others kept, another environment's windows left alone, and pressing twice.
+
+## This Mac in the sidebar
+
+With This Mac in the sidebar on, the Places sidebar gets a This Mac section, like This PC in File Explorer. Open
+windows follow at once.
+
+- It lists Desktop, Documents, Downloads, Pictures, Music and Movies from your home folder, by the names Finder gives
+  them in your language, then your disks. Home itself stays in Favorites.
+- A folder that isn't there is left out. Whether each one is there, and its name, comes from the same background read
+  as the favorites (`PlaceChecks`), so the sidebar never waits on a disk. A folder not read yet is shown.
+- The disks move to This Mac from Locations, or from Devices when disks have a section of their own, so each disk
+  shows once. Locations keeps cloud folders, Containers and the Trash. Frequent leaves out the folders This Mac shows.
+- The section comes right after Frequent the first time. Move it like any other section: it keeps its place, also
+  when you turn the option off and on. Hiding or collapsing it, or hiding one of its rows, is remembered the same way.
+- Add to Favorites looks at the folder, not the row: a This Mac row offers it only when its folder isn't a favorite
+  yet, so adding never moves a favorite you already have. Remove from Sidebar stays on the Favorites rows.
+- The Folders sidebar (the tree) doesn't change. Turning the option off gives back the sidebar you had.
+
+`Places.thisMacFolders` decides the folders and `SidebarSectionLayout` the section's first place;
+`ThisMacSidebarTests` covers missing, unread and renamed folders, the disks leaving Locations and Devices and coming
+back, Frequent, the section's place in a saved order, Add to Favorites, hiding a row, collapsing, the selection across
+rebuilds, turning the option off and on twice, and another environment left alone.
